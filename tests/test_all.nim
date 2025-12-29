@@ -341,6 +341,32 @@ when l0Available:
       )
       check cmdList.isValid == false
 
+    test "L0CommandList immediate string representation":
+      var cmdList = L0CommandList(
+        handle: ze_command_list_handle_t(nil),
+        context: nil,
+        device: nil,
+        kind: clkImmediate,
+        flags: clfNone,
+        ordinal: 0
+      )
+      let s = $cmdList
+      check "L0CommandList" in s
+      check "immediate" in s
+
+    test "L0CommandList synchronize requires immediate list":
+      var regularList = L0CommandList(
+        handle: ze_command_list_handle_t(nil),
+        context: nil,
+        device: nil,
+        kind: clkRegular,
+        flags: clfNone,
+        ordinal: 0
+      )
+      let res = regularList.synchronize()
+      check res.isErr
+      check "immediate" in res.error.message
+
   suite "Event Management":
     test "L0EventPoolFlag values":
       check epfHostVisible == L0EventPoolFlag(0x01)
@@ -489,6 +515,6 @@ when l0Available:
       check "36" in s
 
 when l0Available:
-  echo "nim-L0-compute v0.0.7 - All tests passed! (with L0)"
+  echo "nim-L0-compute v0.0.8 - All tests passed! (with L0)"
 else:
-  echo "nim-L0-compute v0.0.7 - All tests passed! (L0 tests skipped)"
+  echo "nim-L0-compute v0.0.8 - All tests passed! (L0 tests skipped)"

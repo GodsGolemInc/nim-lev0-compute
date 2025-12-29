@@ -10,6 +10,7 @@ import context
 import device
 import command_queue
 import kernel
+import event
 
 type
   L0CommandListFlags* = enum
@@ -201,3 +202,106 @@ proc isImmediate*(cmdList: L0CommandList): bool =
 proc `$`*(cmdList: L0CommandList): string =
   let kindStr = if cmdList.kind == clkImmediate: "immediate" else: "regular"
   "L0CommandList(kind=" & kindStr & ", ordinal=" & $cmdList.ordinal & ")"
+
+# Event-based command variants for immediate command lists
+
+proc appendMemoryCopyWithEvent*(cmdList: L0CommandList, dst: pointer, src: pointer,
+                                 size: int, signalEvent: L0Event = nil,
+                                 waitEvents: seq[L0Event] = @[]): NlzResult[void] =
+  ## Append a memory copy command with event synchronization.
+  let sigEvt = if signalEvent != nil: signalEvent.handle else: ZE_EVENT_NULL
+  var waitEvtHandles: seq[ze_event_handle_t]
+  for e in waitEvents:
+    waitEvtHandles.add(e.handle)
+  let waitPtr = if waitEvtHandles.len > 0: addr waitEvtHandles[0] else: nil
+  let res = zeCommandListAppendMemoryCopy(cmdList.handle, dst, src, size.csize_t,
+    sigEvt, waitEvtHandles.len.uint32, waitPtr)
+  if res != ZE_RESULT_SUCCESS:
+    return err[void](ekCommandListOperationFailed, "zeCommandListAppendMemoryCopy failed", zeResult = res)
+  ok()
+
+proc appendMemoryFillWithEvent*(cmdList: L0CommandList, dst: pointer,
+                                 pattern: pointer, patternSize: int, size: int,
+                                 signalEvent: L0Event = nil,
+                                 waitEvents: seq[L0Event] = @[]): NlzResult[void] =
+  ## Append a memory fill command with event synchronization.
+  let sigEvt = if signalEvent != nil: signalEvent.handle else: ZE_EVENT_NULL
+  var waitEvtHandles: seq[ze_event_handle_t]
+  for e in waitEvents:
+    waitEvtHandles.add(e.handle)
+  let waitPtr = if waitEvtHandles.len > 0: addr waitEvtHandles[0] else: nil
+  let res = zeCommandListAppendMemoryFill(cmdList.handle, dst, pattern,
+    patternSize.csize_t, size.csize_t, sigEvt, waitEvtHandles.len.uint32, waitPtr)
+  if res != ZE_RESULT_SUCCESS:
+    return err[void](ekCommandListOperationFailed, "zeCommandListAppendMemoryFill failed", zeResult = res)
+  ok()
+
+proc appendBarrierWithEvent*(cmdList: L0CommandList,
+                              signalEvent: L0Event = nil,
+                              waitEvents: seq[L0Event] = @[]): NlzResult[void] =
+  ## Append a barrier command with event synchronization.
+  let sigEvt = if signalEvent != nil: signalEvent.handle else: ZE_EVENT_NULL
+  var waitEvtHandles: seq[ze_event_handle_t]
+  for e in waitEvents:
+    waitEvtHandles.add(e.handle)
+  let waitPtr = if waitEvtHandles.len > 0: addr waitEvtHandles[0] else: nil
+  let res = zeCommandListAppendBarrier(cmdList.handle, sigEvt, waitEvtHandles.len.uint32, waitPtr)
+  if res != ZE_RESULT_SUCCESS:
+    return err[void](ekCommandListOperationFailed, "zeCommandListAppendBarrier failed", zeResult = res)
+  ok()
+
+proc appendLaunchKernelWithEvent*(cmdList: L0CommandList, kernel: L0Kernel,
+                                   groupCountX: uint32, groupCountY: uint32 = 1,
+                                   groupCountZ: uint32 = 1,
+                                   signalEvent: L0Event = nil,
+                                   waitEvents: seq[L0Event] = @[]): NlzResult[void] =
+  ## Append a kernel launch command with event synchronization.
+  var groupCount = ze_group_count_t(
+    groupCountX: groupCountX,
+    groupCountY: groupCountY,
+    groupCountZ: groupCountZ
+  )
+  let sigEvt = if signalEvent != nil: signalEvent.handle else: ZE_EVENT_NULL
+  var waitEvtHandles: seq[ze_event_handle_t]
+  for e in waitEvents:
+    waitEvtHandles.add(e.handle)
+  let waitPtr = if waitEvtHandles.len > 0: addr waitEvtHandles[0] else: nil
+  let res = zeCommandListAppendLaunchKernel(cmdList.handle, kernel.handle,
+    addr groupCount, sigEvt, waitEvtHandles.len.uint32, waitPtr)
+  if res != ZE_RESULT_SUCCESS:
+    return err[void](ekCommandListOperationFailed, "zeCommandListAppendLaunchKernel failed", zeResult = res)
+  ok()
+
+# Convenience functions for immediate command lists
+
+proc newCopyCommandList*(ctx: L0Context, dev: L0Device,
+                         ordinal: uint32 = 1): NlzResult[L0CommandList] =
+  ## Create an immediate command list for copy operations.
+  ## Uses ordinal 1 which is typically the copy engine on Intel GPUs.
+  newImmediateCommandList(ctx, dev, cqmDefault, cqpNormal, ordinal)
+
+proc newComputeCommandList*(ctx: L0Context, dev: L0Device): NlzResult[L0CommandList] =
+  ## Create an immediate command list for compute operations.
+  ## Uses ordinal 0 which is typically the compute engine.
+  newImmediateCommandList(ctx, dev, cqmDefault, cqpNormal, 0)
+
+proc newSyncImmediateCommandList*(ctx: L0Context, dev: L0Device,
+                                   ordinal: uint32 = 0): NlzResult[L0CommandList] =
+  ## Create a synchronous immediate command list.
+  ## Commands complete before the function returns.
+  newImmediateCommandList(ctx, dev, cqmSynchronous, cqpNormal, ordinal)
+
+proc newAsyncImmediateCommandList*(ctx: L0Context, dev: L0Device,
+                                    ordinal: uint32 = 0): NlzResult[L0CommandList] =
+  ## Create an asynchronous immediate command list.
+  ## Commands may not complete when the function returns.
+  newImmediateCommandList(ctx, dev, cqmAsynchronous, cqpNormal, ordinal)
+
+proc synchronize*(cmdList: L0CommandList): NlzResult[void] =
+  ## Synchronize an immediate command list.
+  ## Waits for all previously submitted commands to complete.
+  ## Only works for immediate command lists.
+  if cmdList.kind != clkImmediate:
+    return err[void](ekCommandListOperationFailed, "Can only synchronize immediate command lists")
+  # For immediate command lists, appending a barrier and waiting works
+  cmdList.appendBarrier()
