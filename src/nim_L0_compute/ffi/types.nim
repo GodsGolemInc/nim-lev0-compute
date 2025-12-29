@@ -213,6 +213,16 @@ type
     numSubGroupSizes*: uint32
     subGroupSizes*: array[8, uint32]
 
+  ## Kernel timestamp data - timestamps in the context's domain
+  ze_kernel_timestamp_data_t* = object
+    kernelStart*: uint64       ## Kernel execution start timestamp
+    kernelEnd*: uint64         ## Kernel execution end timestamp
+
+  ## Kernel timestamp result - contains global and context timestamps
+  ze_kernel_timestamp_result_t* = object
+    global*: ze_kernel_timestamp_data_t    ## Global timestamps
+    context*: ze_kernel_timestamp_data_t   ## Context timestamps
+
 # API version alias
 const ZE_API_VERSION_CURRENT* = ZE_API_VERSION_1_7
 
@@ -223,6 +233,7 @@ const
   ZE_CONTEXT_NULL* = ze_context_handle_t(nil)
   ZE_MODULE_NULL* = ze_module_handle_t(nil)
   ZE_KERNEL_NULL* = ze_kernel_handle_t(nil)
+  ZE_EVENT_POOL_NULL* = ze_event_pool_handle_t(nil)
   ZE_EVENT_NULL* = ze_event_handle_t(nil)
   ZE_FENCE_NULL* = ze_fence_handle_t(nil)
 
@@ -232,7 +243,9 @@ proc `==`*(a, b: ze_device_handle_t): bool = cast[pointer](a) == cast[pointer](b
 proc `==`*(a, b: ze_context_handle_t): bool = cast[pointer](a) == cast[pointer](b)
 proc `==`*(a, b: ze_module_handle_t): bool = cast[pointer](a) == cast[pointer](b)
 proc `==`*(a, b: ze_kernel_handle_t): bool = cast[pointer](a) == cast[pointer](b)
+proc `==`*(a, b: ze_event_pool_handle_t): bool = cast[pointer](a) == cast[pointer](b)
 proc `==`*(a, b: ze_event_handle_t): bool = cast[pointer](a) == cast[pointer](b)
+proc `==`*(a, b: ze_fence_handle_t): bool = cast[pointer](a) == cast[pointer](b)
 
 # String representation
 proc `$`*(r: ze_result_t): string =

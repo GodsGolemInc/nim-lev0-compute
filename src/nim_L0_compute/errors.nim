@@ -18,6 +18,34 @@ type
     ekInvalidArgument = "Invalid argument"
     ekInvalidEnumeration = "Invalid enumeration"
     ekUnsupportedVersion = "Unsupported version"
+    ekContextCreationFailed = "Context creation failed"
+    ekMemoryAllocationFailed = "Memory allocation failed"
+    ekMemoryOperationFailed = "Memory operation failed"
+    ekInvalidSize = "Invalid size"
+
+    # Module/Kernel errors
+    ekModuleCreationFailed = "Module creation failed"
+    ekKernelCreationFailed = "Kernel creation failed"
+    ekKernelOperationFailed = "Kernel operation failed"
+    ekInvalidKernelName = "Invalid kernel name"
+
+    # Command queue/list errors
+    ekCommandQueueCreationFailed = "Command queue creation failed"
+    ekCommandQueueOperationFailed = "Command queue operation failed"
+    ekCommandListCreationFailed = "Command list creation failed"
+    ekCommandListOperationFailed = "Command list operation failed"
+
+    # Event/Fence errors
+    ekEventPoolCreationFailed = "Event pool creation failed"
+    ekEventPoolOperationFailed = "Event pool operation failed"
+    ekEventCreationFailed = "Event creation failed"
+    ekEventOperationFailed = "Event operation failed"
+    ekFenceCreationFailed = "Fence creation failed"
+    ekFenceOperationFailed = "Fence operation failed"
+
+    # Timestamp errors
+    ekTimestampQueryFailed = "Timestamp query failed"
+
     ekUnknown = "Unknown Level Zero error"
 
   NlzError* = object
