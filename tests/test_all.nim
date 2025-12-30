@@ -1,26 +1,26 @@
-## nim-L0-compute Test Suite
+## nim-lev0-compute Test Suite
 ##
 ## Run: nim c -r tests/test_all.nim
 ## Use -d:testWithL0 for tests requiring Level Zero hardware.
 
 import unittest
 import strutils
-import ../src/nim_L0_compute/ffi/types
-import ../src/nim_L0_compute/errors
+import ../src/nim_lev0_compute/ffi/types
+import ../src/nim_lev0_compute/errors
 
 when defined(testWithL0):
-  import ../src/nim_L0_compute/ffi/level_zero
-  import ../src/nim_L0_compute/device
-  import ../src/nim_L0_compute/context
-  import ../src/nim_L0_compute/buffer
-  import ../src/nim_L0_compute/module
-  import ../src/nim_L0_compute/kernel
-  import ../src/nim_L0_compute/command_queue
-  import ../src/nim_L0_compute/command_list
-  import ../src/nim_L0_compute/event
-  import ../src/nim_L0_compute/fence
-  import ../src/nim_L0_compute/timestamp
-  import ../src/nim_L0_compute/unified
+  import ../src/nim_lev0_compute/ffi/level_zero
+  import ../src/nim_lev0_compute/device
+  import ../src/nim_lev0_compute/context
+  import ../src/nim_lev0_compute/buffer
+  import ../src/nim_lev0_compute/module
+  import ../src/nim_lev0_compute/kernel
+  import ../src/nim_lev0_compute/command_queue
+  import ../src/nim_lev0_compute/command_list
+  import ../src/nim_lev0_compute/event
+  import ../src/nim_lev0_compute/fence
+  import ../src/nim_lev0_compute/timestamp
+  import ../src/nim_lev0_compute/unified
   const l0Available = true
 else:
   const l0Available = false
@@ -647,6 +647,6 @@ when l0Available:
       check "4096" in s
 
 when l0Available:
-  echo "nim-L0-compute v0.0.9 - All tests passed! (with L0)"
+  echo "nim-lev0-compute v0.0.10 - All tests passed! (with L0)"
 else:
-  echo "nim-L0-compute v0.0.9 - All tests passed! (L0 tests skipped)"
+  echo "nim-lev0-compute v0.0.10 - All tests passed! (L0 tests skipped)"
