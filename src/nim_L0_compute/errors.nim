@@ -46,6 +46,13 @@ type
     # Timestamp errors
     ekTimestampQueryFailed = "Timestamp query failed"
 
+    # Unified Shared Memory errors
+    ekMemoryQueryFailed = "Memory query failed"
+    ekMemoryAdviceFailed = "Memory advice operation failed"
+    ekPrefetchFailed = "Memory prefetch failed"
+    ekResidencyFailed = "Memory residency operation failed"
+    ekInvalidPointer = "Invalid memory pointer"
+
     ekUnknown = "Unknown Level Zero error"
 
   NlzError* = object

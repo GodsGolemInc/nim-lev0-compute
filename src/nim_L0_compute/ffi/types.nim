@@ -223,6 +223,51 @@ type
     global*: ze_kernel_timestamp_data_t    ## Global timestamps
     context*: ze_kernel_timestamp_data_t   ## Context timestamps
 
+  ## Memory allocation properties
+  ze_memory_allocation_properties_t* = object
+    stype*: ze_structure_type_t
+    pNext*: pointer
+    `type`*: ze_memory_type_t
+    id*: uint64
+    pageSize*: uint64
+
+  ## Memory advice
+  ze_memory_advice_t* {.size: sizeof(cint).} = enum
+    ZE_MEMORY_ADVICE_SET_READ_MOSTLY = 0
+    ZE_MEMORY_ADVICE_CLEAR_READ_MOSTLY = 1
+    ZE_MEMORY_ADVICE_SET_PREFERRED_LOCATION = 2
+    ZE_MEMORY_ADVICE_CLEAR_PREFERRED_LOCATION = 3
+    ZE_MEMORY_ADVICE_SET_NON_ATOMIC_MOSTLY = 4
+    ZE_MEMORY_ADVICE_CLEAR_NON_ATOMIC_MOSTLY = 5
+    ZE_MEMORY_ADVICE_BIAS_CACHED = 6
+    ZE_MEMORY_ADVICE_BIAS_UNCACHED = 7
+
+  ## Device memory allocation flags
+  ze_device_mem_alloc_flags_t* {.size: sizeof(cuint).} = enum
+    ZE_DEVICE_MEM_ALLOC_FLAG_BIAS_CACHED = 0x01
+    ZE_DEVICE_MEM_ALLOC_FLAG_BIAS_UNCACHED = 0x02
+    ZE_DEVICE_MEM_ALLOC_FLAG_BIAS_INITIAL_PLACEMENT = 0x04
+
+  ## Host memory allocation flags
+  ze_host_mem_alloc_flags_t* {.size: sizeof(cuint).} = enum
+    ZE_HOST_MEM_ALLOC_FLAG_BIAS_CACHED = 0x01
+    ZE_HOST_MEM_ALLOC_FLAG_BIAS_UNCACHED = 0x02
+    ZE_HOST_MEM_ALLOC_FLAG_BIAS_WRITE_COMBINED = 0x04
+    ZE_HOST_MEM_ALLOC_FLAG_BIAS_INITIAL_PLACEMENT = 0x08
+
+  ## Device memory allocation descriptor
+  ze_device_mem_alloc_desc_t* = object
+    stype*: ze_structure_type_t
+    pNext*: pointer
+    flags*: cuint
+    ordinal*: uint32
+
+  ## Host memory allocation descriptor
+  ze_host_mem_alloc_desc_t* = object
+    stype*: ze_structure_type_t
+    pNext*: pointer
+    flags*: cuint
+
 # API version alias
 const ZE_API_VERSION_CURRENT* = ZE_API_VERSION_1_7
 

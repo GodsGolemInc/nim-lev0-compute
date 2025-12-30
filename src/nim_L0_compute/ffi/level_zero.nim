@@ -45,6 +45,16 @@ proc zeMemAllocHost*(hContext: ze_context_handle_t, host_desc: ptr ze_base_desc_
 proc zeMemAllocShared*(hContext: ze_context_handle_t, device_desc: ptr ze_base_desc_t, host_desc: ptr ze_base_desc_t, size: csize_t, alignment: csize_t, hDevice: ze_device_handle_t, pptr: ptr pointer): ze_result_t {.cdecl, dynlib: zeLib, importc.}
 proc zeMemFree*(hContext: ze_context_handle_t, p: pointer): ze_result_t {.cdecl, dynlib: zeLib, importc.}
 
+# Memory Properties and Advice (USM)
+proc zeMemGetAllocProperties*(hContext: ze_context_handle_t, p: pointer, pMemAllocProperties: ptr ze_memory_allocation_properties_t, phDevice: ptr ze_device_handle_t): ze_result_t {.cdecl, dynlib: zeLib, importc.}
+proc zeMemGetAddressRange*(hContext: ze_context_handle_t, p: pointer, pBase: ptr pointer, pSize: ptr csize_t): ze_result_t {.cdecl, dynlib: zeLib, importc.}
+
+# Memory Prefetch and Residency
+proc zeCommandListAppendMemoryPrefetch*(hCommandList: ze_command_list_handle_t, p: pointer, size: csize_t): ze_result_t {.cdecl, dynlib: zeLib, importc.}
+proc zeCommandListAppendMemAdvise*(hCommandList: ze_command_list_handle_t, hDevice: ze_device_handle_t, p: pointer, size: csize_t, advice: ze_memory_advice_t): ze_result_t {.cdecl, dynlib: zeLib, importc.}
+proc zeContextMakeMemoryResident*(hContext: ze_context_handle_t, hDevice: ze_device_handle_t, p: pointer, size: csize_t): ze_result_t {.cdecl, dynlib: zeLib, importc.}
+proc zeContextEvictMemory*(hContext: ze_context_handle_t, hDevice: ze_device_handle_t, p: pointer, size: csize_t): ze_result_t {.cdecl, dynlib: zeLib, importc.}
+
 # Copy commands
 proc zeCommandListAppendMemoryCopy*(hCommandList: ze_command_list_handle_t, dstptr: pointer, srcptr: pointer, size: csize_t, hSignalEvent: ze_event_handle_t, numWaitEvents: uint32, phWaitEvents: ptr ze_event_handle_t): ze_result_t {.cdecl, dynlib: zeLib, importc.}
 proc zeCommandListAppendMemoryFill*(hCommandList: ze_command_list_handle_t, p: pointer, pattern: pointer, pattern_size: csize_t, size: csize_t, hSignalEvent: ze_event_handle_t, numWaitEvents: uint32, phWaitEvents: ptr ze_event_handle_t): ze_result_t {.cdecl, dynlib: zeLib, importc.}

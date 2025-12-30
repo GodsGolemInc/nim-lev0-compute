@@ -20,6 +20,7 @@ when defined(testWithL0):
   import ../src/nim_L0_compute/event
   import ../src/nim_L0_compute/fence
   import ../src/nim_L0_compute/timestamp
+  import ../src/nim_L0_compute/unified
   const l0Available = true
 else:
   const l0Available = false
@@ -514,7 +515,138 @@ when l0Available:
       check "83" in s
       check "36" in s
 
+suite "FFI USM Types":
+  test "ze_memory_advice_t values":
+    check ZE_MEMORY_ADVICE_SET_READ_MOSTLY == ze_memory_advice_t(0)
+    check ZE_MEMORY_ADVICE_CLEAR_READ_MOSTLY == ze_memory_advice_t(1)
+    check ZE_MEMORY_ADVICE_SET_PREFERRED_LOCATION == ze_memory_advice_t(2)
+    check ZE_MEMORY_ADVICE_BIAS_CACHED == ze_memory_advice_t(6)
+    check ZE_MEMORY_ADVICE_BIAS_UNCACHED == ze_memory_advice_t(7)
+
+  test "ze_device_mem_alloc_flags_t values":
+    check ZE_DEVICE_MEM_ALLOC_FLAG_BIAS_CACHED == ze_device_mem_alloc_flags_t(0x01)
+    check ZE_DEVICE_MEM_ALLOC_FLAG_BIAS_UNCACHED == ze_device_mem_alloc_flags_t(0x02)
+
+  test "ze_host_mem_alloc_flags_t values":
+    check ZE_HOST_MEM_ALLOC_FLAG_BIAS_CACHED == ze_host_mem_alloc_flags_t(0x01)
+    check ZE_HOST_MEM_ALLOC_FLAG_BIAS_UNCACHED == ze_host_mem_alloc_flags_t(0x02)
+    check ZE_HOST_MEM_ALLOC_FLAG_BIAS_WRITE_COMBINED == ze_host_mem_alloc_flags_t(0x04)
+
 when l0Available:
-  echo "nim-L0-compute v0.0.8 - All tests passed! (with L0)"
+  suite "FFI USM Bindings":
+    test "zeMemGetAllocProperties proc exists":
+      when declared(zeMemGetAllocProperties):
+        check true
+      else:
+        check false
+
+    test "zeMemGetAddressRange proc exists":
+      when declared(zeMemGetAddressRange):
+        check true
+      else:
+        check false
+
+    test "zeCommandListAppendMemoryPrefetch proc exists":
+      when declared(zeCommandListAppendMemoryPrefetch):
+        check true
+      else:
+        check false
+
+    test "zeCommandListAppendMemAdvise proc exists":
+      when declared(zeCommandListAppendMemAdvise):
+        check true
+      else:
+        check false
+
+    test "zeContextMakeMemoryResident proc exists":
+      when declared(zeContextMakeMemoryResident):
+        check true
+      else:
+        check false
+
+    test "zeContextEvictMemory proc exists":
+      when declared(zeContextEvictMemory):
+        check true
+      else:
+        check false
+
+  suite "Unified Shared Memory":
+    test "L0MemAdvice values":
+      check lmaReadMostly == L0MemAdvice(0)
+      check lmaClearReadMostly == L0MemAdvice(1)
+      check lmaPreferredLocation == L0MemAdvice(2)
+      check lmaBiasCached == L0MemAdvice(6)
+      check lmaBiasUncached == L0MemAdvice(7)
+
+    test "L0MemType values":
+      check lmtUnknown == L0MemType(0)
+      check lmtHost == L0MemType(1)
+      check lmtDevice == L0MemType(2)
+      check lmtShared == L0MemType(3)
+
+    test "L0MemAdvice string representation":
+      check $lmaReadMostly == "ReadMostly"
+      check $lmaClearReadMostly == "ClearReadMostly"
+      check $lmaPreferredLocation == "PreferredLocation"
+      check $lmaBiasCached == "BiasCached"
+      check $lmaBiasUncached == "BiasUncached"
+
+    test "L0MemType string representation":
+      check $lmtUnknown == "Unknown"
+      check $lmtHost == "Host"
+      check $lmtDevice == "Device"
+      check $lmtShared == "Shared"
+
+    test "L0UnifiedBuffer string representation":
+      var buffer = L0UnifiedBuffer(
+        context: nil,
+        device: nil,
+        `ptr`: nil,
+        size: 8192,
+        isCached: true,
+        preferredDevice: nil
+      )
+      let s = $buffer
+      check "L0UnifiedBuffer" in s
+      check "8192" in s
+      check "cached" in s
+
+    test "L0UnifiedBuffer uncached string representation":
+      var buffer = L0UnifiedBuffer(
+        context: nil,
+        device: nil,
+        `ptr`: nil,
+        size: 4096,
+        isCached: false,
+        preferredDevice: nil
+      )
+      let s = $buffer
+      check "uncached" in s
+
+    test "L0UnifiedBuffer isValid":
+      var buffer = L0UnifiedBuffer(
+        context: nil,
+        device: nil,
+        `ptr`: nil,
+        size: 4096,
+        isCached: true,
+        preferredDevice: nil
+      )
+      check buffer.isValid == false
+
+    test "L0MemoryProperties string representation":
+      var props = L0MemoryProperties(
+        memType: lmtShared,
+        id: 12345,
+        pageSize: 4096
+      )
+      let s = $props
+      check "L0MemoryProperties" in s
+      check "Shared" in s
+      check "12345" in s
+      check "4096" in s
+
+when l0Available:
+  echo "nim-L0-compute v0.0.9 - All tests passed! (with L0)"
 else:
-  echo "nim-L0-compute v0.0.8 - All tests passed! (L0 tests skipped)"
+  echo "nim-L0-compute v0.0.9 - All tests passed! (L0 tests skipped)"

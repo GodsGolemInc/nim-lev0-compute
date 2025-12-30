@@ -15,6 +15,7 @@ import nim_L0_compute/command_list
 import nim_L0_compute/event
 import nim_L0_compute/fence
 import nim_L0_compute/timestamp
+import nim_L0_compute/unified
 
 export types
 export level_zero
@@ -29,3 +30,4 @@ export command_list
 export event
 export fence
 export timestamp
+export unified
